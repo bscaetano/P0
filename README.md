@@ -193,6 +193,16 @@ Os testes de tradução e timeout utilizam respostas simuladas (*mock*), sem rea
 
 Separadamente, foi realizada uma tradução real na infraestrutura SOFTEX, confirmando a integração com o modelo Qwen 3.5.
 
+### Como executar os testes automatizados
+
+Com o ambiente virtual ativado e as dependências instaladas, execute:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+O comando executa os testes automatizados e apresenta o resultado individual de cada teste.
+
 ## 12. Limitações conhecidas
 
 - A aplicação depende da infraestrutura e da disponibilidade do serviço de IA.
