@@ -116,4 +116,4 @@ Como aspecto a aprimorar, destaca-se a implementação de testes automatizados, 
 
 **Repositório:** https://github.com/bscaetano/P0
 
-**Vídeo de demonstração:** a inserir após a gravação.
+**Vídeo de demonstração:** https://youtu.be/R-SDcpm7lUw
