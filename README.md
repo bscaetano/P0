@@ -1,4 +1,209 @@
-# P0
-Inicio do projeto SOFTEX
+# Tradutor com IA — P0
 
-Este descritivo será atualizado conforme a evolução do projeto.
+Aplicação web de tradução de textos utilizando um Large Language Model (LLM), desenvolvida em Python com Flask e integrada ao Ollama.
+
+## 1. Problema escolhido
+
+A tradução de textos entre diferentes idiomas é uma necessidade comum em atividades acadêmicas, profissionais e cotidianas. O projeto propõe uma aplicação simples e acessível para realizar traduções utilizando inteligência artificial.
+
+## 2. Público-alvo
+
+Pessoas que precisam traduzir pequenos textos entre diferentes idiomas, especialmente estudantes e usuários que buscam uma ferramenta simples de tradução.
+
+## 3. Justificativa para utilização de um LLM
+
+Um Large Language Model permite interpretar o contexto das frases e produzir traduções considerando o significado do texto, em vez de realizar apenas substituições isoladas de palavras.
+
+O projeto utiliza o modelo `qwen3.5:9b-q4_K_M`, disponibilizado por meio do Ollama na infraestrutura da SOFTEX.
+
+## 4. Funcionamento da solução
+
+A aplicação apresenta uma interface web na qual o usuário:
+
+1. Digita o texto que deseja traduzir.
+2. Seleciona o idioma de destino.
+3. Aciona o botão de tradução.
+4. Recebe o resultado apresentado na página.
+
+O Flask recebe os dados do formulário e encaminha uma solicitação à API de chat do Ollama. A resposta do modelo é apresentada na interface.
+
+### Tecnologias utilizadas
+
+- Python
+- Flask
+- HTML e CSS
+- Requests
+- Ollama
+- Modelo Qwen 3.5
+- Docker
+- Gunicorn
+
+## 5. Limites do projeto
+
+A aplicação foi desenvolvida com foco em tradução de textos e possui algumas limitações:
+
+- Depende da disponibilidade do servidor de IA.
+- A qualidade da tradução depende do modelo utilizado.
+- Não possui histórico de traduções.
+- Não possui autenticação de usuários.
+- Não oferece tradução de arquivos ou imagens.
+- O tempo de resposta depende do processamento do modelo.
+
+## 6. Estrutura do projeto
+
+```text
+P0/
+├── app/
+│   ├── app.py
+│   └── templates/
+│       └── index.html
+├── tests/
+├── .env.example
+├── .gitignore
+├── Dockerfile
+├── requirements.txt
+├── README.md
+└── RELATORIO_EXECUCAO.md
+```
+
+## 7. Instalação
+
+Requisitos:
+
+- Python 3.12 ou superior.
+- pip.
+- Acesso a um servidor Ollama compatível com a API de chat.
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/bscaetano/P0.git
+cd P0
+```
+
+Crie e ative um ambiente virtual:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+No Windows, a ativação pode ser feita com:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Instale as dependências:
+
+```bash
+pip install -r requirements.txt
+```
+
+## 8. Configuração do acesso ao LLM
+
+O arquivo `.env.example` apresenta as variáveis utilizadas pela aplicação:
+
+```env
+OLLAMA_URL=https://llm-internal.softex:9001/api/chat
+MODEL=qwen3.5:9b-q4_K_M
+```
+
+Esses valores devem ser disponibilizados como variáveis de ambiente no sistema em que a aplicação será executada.
+
+No Linux, por exemplo:
+
+```bash
+export OLLAMA_URL="https://llm-internal.softex:9001/api/chat"
+export MODEL="qwen3.5:9b-q4_K_M"
+```
+
+A aplicação utiliza os valores padrão definidos no código caso as variáveis não sejam informadas.
+
+**Observação:** o endereço da LLM interna da SOFTEX é acessível a partir da infraestrutura da plataforma, não diretamente do ambiente local do usuário.
+
+A comunicação utiliza `verify=False` porque o certificado SSL do serviço interno é autogerado no ambiente SOFTEX. Essa configuração não deve ser considerada adequada para serviços públicos de produção.
+
+## 9. Execução
+
+Com as dependências instaladas e as variáveis configuradas, execute:
+
+```bash
+python app/app.py
+```
+
+A aplicação ficará disponível em:
+
+```text
+http://localhost:8080
+```
+
+### Execução com Docker
+
+Construa a imagem:
+
+```bash
+docker build -t tradutor-ia:latest .
+```
+
+Execute o container:
+
+```bash
+docker run -d --name tradutor-ia -p 8080:8080 tradutor-ia:latest
+```
+
+Acesse `http://localhost:8080`.
+
+## 10. Exemplo de entrada e saída
+
+**Entrada:**
+
+```text
+Good morning! How are you today?
+```
+
+**Idioma de destino:** Português
+
+**Saída obtida:**
+
+```text
+Bom dia! Como você está hoje?
+```
+
+## 11. Testes realizados
+
+## 11. Testes realizados
+
+Foram executados quatro testes automatizados utilizando `unittest` e o cliente de testes do Flask.
+
+## 11. Testes realizados
+
+Foram implementados e executados quatro testes automatizados utilizando `unittest` e o cliente de testes do Flask.
+
+| Teste | Objetivo | Resultado |
+|---|---|---|
+| Página inicial | Verificar o carregamento da interface | Sucesso |
+| Texto vazio | Verificar a validação de entrada | Sucesso |
+| Tradução com sucesso | Simular uma resposta positiva da API | Sucesso |
+| Timeout da LLM | Verificar o tratamento de demora na resposta | Sucesso |
+
+**Resultado da execução:** quatro testes aprovados (`Ran 4 tests ... OK`).
+
+Os testes de tradução e timeout utilizam respostas simuladas (*mock*), sem realizar chamadas reais à LLM.
+
+Separadamente, foi realizada uma tradução real na infraestrutura SOFTEX, confirmando a integração com o modelo Qwen 3.5.
+
+## 12. Limitações conhecidas
+
+- A aplicação depende da infraestrutura e da disponibilidade do serviço de IA.
+- O acesso ao endpoint interno da SOFTEX não funciona fora da rede da plataforma.
+- O certificado SSL autogerado exige configuração específica para a comunicação interna.
+- O projeto ainda não possui testes automatizados implementados.
+
+## 13. Vídeo de demonstração
+
+[Link do vídeo](https://youtu.be/R-SDcpm7lUw?si=uTpDcbxl8Kc9hZaK)
+
+## 14. Repositório
+
+[GitHub — P0](https://github.com/bscaetano/P0)
