@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tradutor com Inteligência Artificial</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b53;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-weight: bold;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Tradutor com IA</h1>
+
+        <p>Digite seu texto e escolha o idioma de destino.</p>
+
+        <form method="POST">
+
+            <label for="text">Texto original</label>
+
+            <textarea
+                id="text"
+                name="text"
+                placeholder="Digite aqui o texto que deseja traduzir..."
+                required>{{ original_text }}</textarea>
+
+            <label for="language">Idioma de destino</label>
+
+            <select id="language" name="language">
+                {% for language in ["Inglês", "Espanhol", "Francês", "Alemão", "Italiano", "Português"] %}
+                    <option value="{{ language }}"
+                        {% if target_language == language %}selected{% endif %}>
+                        {{ language }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Traduzir texto</button>
+
+        </form>
+
+        {% if translation %}
+            <div class="result">
+                <strong>Tradução:</strong>
+                <p>{{ translation }}</p>
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>
