@@ -138,6 +138,27 @@ A aplicação ficará disponível em:
 http://localhost:8080
 ```
 
+### Execução pelo terminal (CLI)
+
+A aplicação também pode ser utilizada diretamente pelo terminal, por meio do arquivo `cli.py`.
+
+Antes de executar, configure as variáveis de ambiente necessárias:
+
+```bash
+export OLLAMA_URL="https://llm-internal.softex:9001/api/chat"
+export MODEL="qwen3.5:9b-q4_K_M"
+```
+
+Execute o programa:
+
+```bash
+python cli.py
+```
+
+O terminal solicitará o texto que deverá ser traduzido e o idioma de destino. Em seguida, exibirá o resultado da tradução.
+
+**Observação:** o endpoint interno da SOFTEX só é acessível a partir da infraestrutura da plataforma. Portanto, a execução local da CLI não consegue realizar traduções reais por esse serviço. Os testes automatizados da CLI utilizam respostas simuladas (*mocks*).
+
 ### Execução com Docker
 
 Construa a imagem:
@@ -172,24 +193,23 @@ Bom dia! Como você está hoje?
 
 ## 11. Testes realizados
 
-## 11. Testes realizados
-
-Foram executados quatro testes automatizados utilizando `unittest` e o cliente de testes do Flask.
-
-## 11. Testes realizados
-
-Foram implementados e executados quatro testes automatizados utilizando `unittest` e o cliente de testes do Flask.
+Foram implementados nove testes automatizados utilizando `unittest`, o cliente de testes do Flask e simulações (*mocks*) para verificar o comportamento da aplicação.
 
 | Teste | Objetivo | Resultado |
 |---|---|---|
-| Página inicial | Verificar o carregamento da interface | Sucesso |
-| Texto vazio | Verificar a validação de entrada | Sucesso |
-| Tradução com sucesso | Simular uma resposta positiva da API | Sucesso |
-| Timeout da LLM | Verificar o tratamento de demora na resposta | Sucesso |
+| Página inicial | Verificar o carregamento da interface web | Sucesso |
+| Texto vazio (web) | Verificar a validação de entrada | Sucesso |
+| Tradução com sucesso (web) | Simular uma resposta positiva da API | Sucesso |
+| Timeout da LLM (web) | Verificar o tratamento de demora na resposta | Sucesso |
+| Tradução com sucesso (CLI) | Verificar a tradução pelo terminal | Sucesso |
+| Texto vazio (CLI) | Verificar a validação do texto | Sucesso |
+| Idioma vazio (CLI) | Verificar a validação do idioma | Sucesso |
+| Timeout (CLI) | Verificar o tratamento de timeout | Sucesso |
+| Tradução vazia (CLI) | Verificar o tratamento de resposta vazia | Sucesso |
 
-**Resultado da execução:** quatro testes aprovados (`Ran 4 tests ... OK`).
+**Resultado da execução:** nove testes aprovados (`Ran 9 tests ... OK`).
 
-Os testes de tradução e timeout utilizam respostas simuladas (*mock*), sem realizar chamadas reais à LLM.
+Os testes automatizados utilizam respostas simuladas (*mocks*) quando necessário, sem depender de chamadas reais à LLM.
 
 Separadamente, foi realizada uma tradução real na infraestrutura SOFTEX, confirmando a integração com o modelo Qwen 3.5.
 
@@ -201,14 +221,13 @@ Com o ambiente virtual ativado e as dependências instaladas, execute:
 python -m unittest discover -s tests -v
 ```
 
-O comando executa os testes automatizados e apresenta o resultado individual de cada teste.
+O comando executa os testes da aplicação web e da interface de terminal.
 
 ## 12. Limitações conhecidas
 
 - A aplicação depende da infraestrutura e da disponibilidade do serviço de IA.
 - O acesso ao endpoint interno da SOFTEX não funciona fora da rede da plataforma.
 - O certificado SSL autogerado exige configuração específica para a comunicação interna.
-- O projeto ainda não possui testes automatizados implementados.
 
 ## 13. Vídeo de demonstração
 
