@@ -1,21 +1,21 @@
 import unittest
-from unittest.mock import patch, Mock
+from unittest.mock import patch
 
-import requests
 import cli
+
+from app.tradutor import ErroTimeout, ErroResposta
 
 
 class TradutorCLITestCase(unittest.TestCase):
 
     @patch("builtins.input", side_effect=["Good morning", "Português"])
     @patch("builtins.print")
+    @patch("cli.carregar_configuracao")
     @patch("cli.traduzir", return_value="Bom dia")
     def test_traducao_com_sucesso(
-        self, mock_traduzir, mock_print, mock_input
+        self, mock_traduzir, mock_config, mock_print, mock_input
     ):
-        with patch.object(cli, "OLLAMA_URL", "https://teste"):
-            with patch.object(cli, "MODEL", "modelo-teste"):
-                cli.main()
+        cli.main()
 
         mock_traduzir.assert_called_once_with(
             "Good morning", "Português"
@@ -24,48 +24,58 @@ class TradutorCLITestCase(unittest.TestCase):
 
     @patch("builtins.input", side_effect=["", "Português"])
     @patch("builtins.print")
-    def test_texto_vazio(self, mock_print, mock_input):
-         with patch.object(cli, "OLLAMA_URL", "https://teste"):
-            with patch.object(cli, "MODEL", "modelo-teste"):
-                cli.main()
+    @patch("cli.carregar_configuracao")
+    def test_texto_vazio(self, mock_config, mock_print, mock_input):
+        cli.main()
 
-            mock_print.assert_any_call(
-                "\nErro: digite um texto para traduzir."
-            )
+        mock_print.assert_any_call(
+            "\nErro: digite um texto para traduzir."
+        )
 
     @patch("builtins.input", side_effect=["Good morning", ""])
     @patch("builtins.print")
-    def test_idioma_vazio(self, mock_print, mock_input):
-        with patch.object(cli, "OLLAMA_URL", "https://teste"):
-            with patch.object(cli, "MODEL", "modelo-teste"):
-                cli.main()
-
-            mock_print.assert_any_call(
-                "\nErro: informe o idioma de destino."
-            )
-
-    @patch("builtins.input", side_effect=["Good morning", "Português"])
-    @patch("builtins.print")
-    @patch("cli.traduzir", side_effect=requests.exceptions.Timeout)
-    def test_timeout(self, mock_traduzir, mock_print, mock_input):
-        with patch.object(cli, "OLLAMA_URL", "https://teste"):
-            with patch.object(cli, "MODEL", "modelo-teste"):
-                cli.main()
+    @patch("cli.carregar_configuracao")
+    def test_idioma_vazio(self, mock_config, mock_print, mock_input):
+        cli.main()
 
         mock_print.assert_any_call(
-            "Erro: o servidor de IA demorou demais para responder."
+            "\nErro: informe o idioma de destino."
         )
 
     @patch("builtins.input", side_effect=["Good morning", "Português"])
     @patch("builtins.print")
-    @patch("cli.traduzir", return_value="")
-    def test_traducao_vazia(self, mock_traduzir, mock_print, mock_input):
-        with patch.object(cli, "OLLAMA_URL", "https://teste"):
-            with patch.object(cli, "MODEL", "modelo-teste"):
-                cli.main()
+    @patch("cli.carregar_configuracao")
+    @patch(
+        "cli.traduzir",
+        side_effect=ErroTimeout(
+            "O servidor de IA demorou demais para responder."
+        )
+    )
+    def test_timeout(
+        self, mock_traduzir, mock_config, mock_print, mock_input
+    ):
+        cli.main()
 
         mock_print.assert_any_call(
-            "Erro: o serviço de IA retornou uma tradução vazia."
+            "Erro: O servidor de IA demorou demais para responder."
+        )
+
+    @patch("builtins.input", side_effect=["Good morning", "Português"])
+    @patch("builtins.print")
+    @patch("cli.carregar_configuracao")
+    @patch(
+        "cli.traduzir",
+        side_effect=ErroResposta(
+            "O servidor retornou uma resposta inesperada."
+        )
+    )
+    def test_traducao_vazia(
+        self, mock_traduzir, mock_config, mock_print, mock_input
+    ):
+        cli.main()
+
+        mock_print.assert_any_call(
+            "Erro: O servidor retornou uma resposta inesperada."
         )
 
 

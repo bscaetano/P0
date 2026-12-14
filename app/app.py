@@ -1,24 +1,15 @@
 
-import os
-import requests
-import urllib3
-
 from flask import Flask, render_template, request
 
-app = Flask(__name__)
-
-# Configurações do servidor de IA da SOFTEX
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "https://llm-internal.softex:9001/api/chat"
+from app.tradutor import (
+    traduzir,
+    ErroTimeout,
+    ErroConexao,
+    ErroResposta,
+    ErroTraducao
 )
 
-MODEL = os.getenv("MODEL", "qwen3.5:9b-q4_K_M")
-
-# O certificado interno da plataforma é autogerado.
-# Por isso, precisamos desabilitar sua verificação.
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
+app = Flask(__name__)
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -34,50 +25,26 @@ def index():
         if not original_text:
             error = "Digite um texto para traduzir."
         else:
-            payload = {
-                "model": MODEL,
-                "stream": False,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "Você é um tradutor profissional. "
-                            "Traduza o texto para o idioma solicitado. "
-                            "Preserve o sentido e a formatação original. "
-                            "Retorne somente a tradução."
-                        )
-                    },
-                    {
-                        "role": "user",
-                        "content": (
-                            f"Traduza para {target_language}:\n\n"
-                            f"{original_text}"
-                        )
-                    }
-                ]
-            }
-
             try:
-                response = requests.post(
-                    OLLAMA_URL,
-                    json=payload,
-                    verify=False,
-                    timeout=180
+                translation = traduzir(
+                    original_text,
+                    target_language
                 )
 
-                response.raise_for_status()
+            except ErroTimeout as exc:
+                error = str(exc)
 
-                result = response.json()
-                translation = result["message"]["content"]
+            except ErroConexao as exc:
+                error = str(exc)
 
-            except requests.exceptions.Timeout:
-                error = "O servidor de IA demorou demais para responder."
+            except ErroResposta as exc:
+                error = str(exc)
 
-            except requests.exceptions.RequestException as exc:
-                error = f"Erro na comunicação com o servidor de IA: {exc}"
+            except ErroTraducao as exc:
+                error = str(exc)
 
-            except (KeyError, ValueError):
-                error = "O servidor retornou uma resposta inesperada."
+            except Exception:
+                error = "Ocorreu um erro inesperado durante a tradução."
 
     return render_template(
         "index.html",

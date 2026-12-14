@@ -31,7 +31,7 @@ class TradutorTestCase(unittest.TestCase):
             response.data
         )
 
-    @patch("app.app.requests.post")
+    @patch("app.tradutor.requests.post")
     def test_traducao_com_sucesso(self, mock_post):
         mock_post.return_value.json.return_value = {
             "message": {
@@ -54,7 +54,7 @@ class TradutorTestCase(unittest.TestCase):
             response.data
         )
 
-    @patch("app.app.requests.post")
+    @patch("app.tradutor.requests.post")
     def test_timeout_da_llm(self, mock_post):
         import requests
 

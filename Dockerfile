@@ -14,10 +14,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copia os arquivos da aplicação
-COPY app/ .
+COPY app/ ./app/
 
 # Porta utilizada pela aplicação
 EXPOSE 8080
 
 # Inicializa o servidor
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "200", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "200", "app.app:app"]
