@@ -52,15 +52,21 @@ A aplicação foi desenvolvida com foco em tradução de textos e possui algumas
 ## 6. Estrutura do projeto
 
 ```text
-P0/
+tradutor-ia-git/
 ├── app/
+│   ├── __init__.py
 │   ├── app.py
+│   ├── tradutor.py
 │   └── templates/
 │       └── index.html
 ├── tests/
+│   ├── test_app.py
+│   └── test_cli.py
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
 ├── Dockerfile
+├── cli.py
 ├── requirements.txt
 ├── README.md
 └── RELATORIO_EXECUCAO.md
@@ -68,20 +74,20 @@ P0/
 
 ## 7. Instalação
 
-Requisitos:
+### Requisitos
 
 - Python 3.12 ou superior.
 - pip.
 - Acesso a um servidor Ollama compatível com a API de chat.
 
-Clone o repositório:
+### Clone o repositório
 
 ```bash
 git clone https://github.com/bscaetano/P0.git
 cd P0
 ```
 
-Crie e ative um ambiente virtual:
+### Crie e ative um ambiente virtual
 
 ```bash
 python -m venv .venv
@@ -94,7 +100,7 @@ No Windows, a ativação pode ser feita com:
 .venv\Scripts\activate
 ```
 
-Instale as dependências:
+### Instale as dependências
 
 ```bash
 pip install -r requirements.txt
@@ -102,34 +108,45 @@ pip install -r requirements.txt
 
 ## 8. Configuração do acesso ao LLM
 
-O arquivo `.env.example` apresenta as variáveis utilizadas pela aplicação:
+A aplicação utiliza as seguintes variáveis de ambiente:
 
 ```env
 OLLAMA_URL=https://llm-internal.softex:9001/api/chat
 MODEL=qwen3.5:9b-q4_K_M
+OLLAMA_TIMEOUT=180
+OLLAMA_VERIFY_SSL=false
 ```
 
-Esses valores devem ser disponibilizados como variáveis de ambiente no sistema em que a aplicação será executada.
+Essas variáveis devem ser disponibilizadas no ambiente em que a aplicação será executada.
 
 No Linux, por exemplo:
 
 ```bash
 export OLLAMA_URL="https://llm-internal.softex:9001/api/chat"
 export MODEL="qwen3.5:9b-q4_K_M"
+export OLLAMA_TIMEOUT="180"
+export OLLAMA_VERIFY_SSL="false"
 ```
 
 A aplicação utiliza os valores padrão definidos no código caso as variáveis não sejam informadas.
 
+As variáveis possuem as seguintes finalidades:
+
+- `OLLAMA_URL`: endereço da API de chat do Ollama.
+- `MODEL`: modelo de inteligência artificial utilizado.
+- `OLLAMA_TIMEOUT`: tempo máximo de espera pela resposta do servidor, em segundos.
+- `OLLAMA_VERIFY_SSL`: controla a validação do certificado SSL e aceita os valores `true` ou `false`.
+
 **Observação:** o endereço da LLM interna da SOFTEX é acessível a partir da infraestrutura da plataforma, não diretamente do ambiente local do usuário.
 
-A comunicação utiliza `verify=False` porque o certificado SSL do serviço interno é autogerado no ambiente SOFTEX. Essa configuração não deve ser considerada adequada para serviços públicos de produção.
+A comunicação utiliza `verify=False` porque o certificado SSL do serviço interno é autogerado no ambiente SOFTEX. Essa configuração não deve ser considerada adequada para serviços públicos de produção. Em ambientes de produção, recomenda-se utilizar certificados confiáveis e manter a validação SSL habilitada.
 
 ## 9. Execução
 
-Com as dependências instaladas e as variáveis configuradas, execute:
+Com o ambiente virtual ativado, as dependências instaladas e as variáveis de ambiente configuradas, execute:
 
 ```bash
-python app/app.py
+python -m app.app
 ```
 
 A aplicação ficará disponível em:
@@ -147,6 +164,8 @@ Antes de executar, configure as variáveis de ambiente necessárias:
 ```bash
 export OLLAMA_URL="https://llm-internal.softex:9001/api/chat"
 export MODEL="qwen3.5:9b-q4_K_M"
+export OLLAMA_TIMEOUT="180"
+export OLLAMA_VERIFY_SSL="false"
 ```
 
 Execute o programa:
@@ -164,16 +183,34 @@ O terminal solicitará o texto que deverá ser traduzido e o idioma de destino. 
 Construa a imagem:
 
 ```bash
-docker build -t tradutor-ia:latest .
+docker build -t tradutor-ia:p0-intermediario .
 ```
 
 Execute o container:
 
 ```bash
-docker run -d --name tradutor-ia -p 8080:8080 tradutor-ia:latest
+docker run -d --name tradutor-ia -p 8080:8080 tradutor-ia:p0-intermediario
 ```
 
-Acesse `http://localhost:8080`.
+Acesse:
+
+```text
+http://localhost:8080
+```
+
+Para consultar os registros de execução do container:
+
+```bash
+docker logs tradutor-ia
+```
+
+Para interromper o container:
+
+```bash
+docker stop tradutor-ia
+```
+
+**Observação:** a execução pelo Docker disponibiliza a aplicação web, mas não elimina a necessidade de acesso à infraestrutura interna da SOFTEX para realizar traduções reais.
 
 ## 10. Exemplo de entrada e saída
 
@@ -185,7 +222,7 @@ Good morning! How are you today?
 
 **Idioma de destino:** Português
 
-**Saída obtida:**
+**Exemplo de saída esperada:**
 
 ```text
 Bom dia! Como você está hoje?
@@ -211,7 +248,7 @@ Foram implementados nove testes automatizados utilizando `unittest`, o cliente d
 
 Os testes automatizados utilizam respostas simuladas (*mocks*) quando necessário, sem depender de chamadas reais à LLM.
 
-Separadamente, foi realizada uma tradução real na infraestrutura SOFTEX, confirmando a integração com o modelo Qwen 3.5.
+A integração com o modelo Qwen 3.5 está implementada, mas a execução de traduções reais depende do acesso à infraestrutura interna da SOFTEX. Fora dessa rede, foram validados o carregamento da aplicação, a configuração do serviço e o tratamento de falhas de conexão.
 
 ### Como executar os testes automatizados
 
@@ -228,6 +265,7 @@ O comando executa os testes da aplicação web e da interface de terminal.
 - A aplicação depende da infraestrutura e da disponibilidade do serviço de IA.
 - O acesso ao endpoint interno da SOFTEX não funciona fora da rede da plataforma.
 - O certificado SSL autogerado exige configuração específica para a comunicação interna.
+- A execução local permite validar a aplicação, mas não garante acesso ao serviço interno de IA.
 
 ## 13. Vídeo de demonstração
 
