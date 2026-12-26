@@ -8,6 +8,8 @@ __pycache__/
 
 # Variáveis de ambiente e segredos
 .env
+.env.*
+!.env.example
 
 # Arquivos Docker exportados
 *.tar

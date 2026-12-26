@@ -15,6 +15,10 @@ class ConfiguracaoTradutor:
     model: str
     timeout: int
     verify_ssl: bool
+    temperature: float
+    top_p: float
+    top_k: int
+    num_predict: int
 
 
 def carregar_configuracao():
@@ -31,7 +35,25 @@ def carregar_configuracao():
     ).strip()
 
     timeout_texto = os.getenv("OLLAMA_TIMEOUT", "180").strip()
-    verify_ssl_texto = os.getenv("OLLAMA_VERIFY_SSL", "false").strip().lower()
+    verify_ssl_texto = os.getenv(
+        "OLLAMA_VERIFY_SSL", "false"
+    ).strip().lower()
+
+    temperature_texto = os.getenv(
+        "OLLAMA_TEMPERATURE", "0.7"
+    ).strip()
+
+    top_p_texto = os.getenv(
+        "OLLAMA_TOP_P", "0.9"
+    ).strip()
+
+    top_k_texto = os.getenv(
+        "OLLAMA_TOP_K", "40"
+    ).strip()
+
+    num_predict_texto = os.getenv(
+        "OLLAMA_NUM_PREDICT", "512"
+    ).strip()
 
     parsed_url = urlparse(ollama_url)
 
@@ -60,11 +82,51 @@ def carregar_configuracao():
             "OLLAMA_VERIFY_SSL deve ser true ou false."
         )
 
+    try:
+        temperature = float(temperature_texto)
+        if not 0.0 <= temperature <= 2.0:
+            raise ValueError
+    except ValueError:
+        raise ErroConfiguracao(
+            "OLLAMA_TEMPERATURE deve estar entre 0 e 2."
+        )
+
+    try:
+        top_p = float(top_p_texto)
+        if not 0.0 < top_p <= 1.0:
+            raise ValueError
+    except ValueError:
+        raise ErroConfiguracao(
+            "OLLAMA_TOP_P deve ser maior que 0 e menor ou igual a 1."
+        )
+
+    try:
+        top_k = int(top_k_texto)
+        if top_k <= 0:
+            raise ValueError
+    except ValueError:
+        raise ErroConfiguracao(
+            "OLLAMA_TOP_K deve ser um número inteiro positivo."
+        )
+
+    try:
+        num_predict = int(num_predict_texto)
+        if num_predict <= 0:
+            raise ValueError
+    except ValueError:
+        raise ErroConfiguracao(
+            "OLLAMA_NUM_PREDICT deve ser um número inteiro positivo."
+        )
+
     return ConfiguracaoTradutor(
         ollama_url=ollama_url,
         model=model,
         timeout=timeout,
-        verify_ssl=(verify_ssl_texto == "true")
+        verify_ssl=(verify_ssl_texto == "true"),
+        temperature=temperature,
+        top_p=top_p,
+        top_k=top_k,
+        num_predict=num_predict
     )
 
 
@@ -118,7 +180,13 @@ def traduzir(texto, idioma, configuracao=None):
                     f"Traduza para {idioma}:\n\n{texto}"
                 )
             }
-        ]
+        ],
+        "options": {
+            "temperature": configuracao.temperature,
+            "top_p": configuracao.top_p,
+            "top_k": configuracao.top_k,
+            "num_predict": configuracao.num_predict
+        }
     }
 
     try:

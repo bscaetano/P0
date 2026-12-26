@@ -61,7 +61,8 @@ tradutor-ia-git/
 │       └── index.html
 ├── tests/
 │   ├── test_app.py
-│   └── test_cli.py
+│   ├── test_cli.py
+│   └── test_tradutor.py
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
@@ -76,7 +77,7 @@ tradutor-ia-git/
 
 ### Requisitos
 
-- Python 3.12 ou superior.
+- Python 3.14.x (versão utilizada nos testes: 3.14.4).
 - pip.
 - Acesso a um servidor Ollama compatível com a API de chat.
 
@@ -103,43 +104,42 @@ No Windows, a ativação pode ser feita com:
 ### Instale as dependências
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
+
+As dependências possuem versões fixadas no arquivo `requirements.txt` para favorecer a reprodução do ambiente utilizado no desenvolvimento e nos testes.
 
 ## 8. Configuração do acesso ao LLM
 
-A aplicação utiliza as seguintes variáveis de ambiente:
+A aplicação utiliza variáveis de ambiente para configurar o acesso ao servidor Ollama e os parâmetros de geração do modelo. Essas configurações podem ser alteradas sem modificar o código principal.
 
-```env
-OLLAMA_URL=https://llm-internal.softex:9001/api/chat
-MODEL=qwen3.5:9b-q4_K_M
-OLLAMA_TIMEOUT=180
-OLLAMA_VERIFY_SSL=false
-```
+| Variável | Valor padrão | Descrição |
+|---|---|---|
+| `OLLAMA_URL` | `https://llm-internal.softex:9001/api/chat` | Endereço da API de chat. |
+| `MODEL` | `qwen3.5:9b-q4_K_M` | Modelo de linguagem utilizado. |
+| `OLLAMA_TIMEOUT` | `180` | Tempo limite da requisição, em segundos. |
+| `OLLAMA_VERIFY_SSL` | `false` | Define se o certificado SSL será validado. |
+| `OLLAMA_TEMPERATURE` | `0.7` | Controla a aleatoriedade das respostas. Aceita valores de 0 a 2. |
+| `OLLAMA_TOP_P` | `0.9` | Controla a seleção de tokens. Aceita valores maiores que 0 e até 1. |
+| `OLLAMA_TOP_K` | `40` | Limita a seleção aos tokens mais prováveis. Deve ser um inteiro positivo. |
+| `OLLAMA_NUM_PREDICT` | `512` | Limita a quantidade de tokens gerados. Deve ser um inteiro positivo. |
 
-Essas variáveis devem ser disponibilizadas no ambiente em que a aplicação será executada.
+### Configuração das variáveis
 
-No Linux, por exemplo:
+O arquivo `.env.example` contém um exemplo das configurações disponíveis. Ele serve como referência e não é carregado automaticamente pela aplicação.
+
+As variáveis devem ser configuradas no ambiente antes da execução. No Linux, por exemplo:
 
 ```bash
-export OLLAMA_URL="https://llm-internal.softex:9001/api/chat"
-export MODEL="qwen3.5:9b-q4_K_M"
-export OLLAMA_TIMEOUT="180"
-export OLLAMA_VERIFY_SSL="false"
+export OLLAMA_TEMPERATURE=0.7
+export OLLAMA_TOP_P=0.9
+export OLLAMA_TOP_K=40
+export OLLAMA_NUM_PREDICT=512
 ```
+No Windows PowerShell, utilize `$env:NOME_DA_VARIAVEL="valor"` para configurar cada variável.
 
-A aplicação utiliza os valores padrão definidos no código caso as variáveis não sejam informadas.
-
-As variáveis possuem as seguintes finalidades:
-
-- `OLLAMA_URL`: endereço da API de chat do Ollama.
-- `MODEL`: modelo de inteligência artificial utilizado.
-- `OLLAMA_TIMEOUT`: tempo máximo de espera pela resposta do servidor, em segundos.
-- `OLLAMA_VERIFY_SSL`: controla a validação do certificado SSL e aceita os valores `true` ou `false`.
-
-**Observação:** o endereço da LLM interna da SOFTEX é acessível a partir da infraestrutura da plataforma, não diretamente do ambiente local do usuário.
-
-A comunicação utiliza `verify=False` porque o certificado SSL do serviço interno é autogerado no ambiente SOFTEX. Essa configuração não deve ser considerada adequada para serviços públicos de produção. Em ambientes de produção, recomenda-se utilizar certificados confiáveis e manter a validação SSL habilitada.
+**Atenção:** `OLLAMA_VERIFY_SSL=false` desativa a validação do certificado SSL. Essa configuração é utilizada no ambiente interno da SOFTEX, que possui certificado próprio, e não deve ser adotada indiscriminadamente em ambientes públicos.
 
 ## 9. Execução
 
@@ -183,13 +183,21 @@ O terminal solicitará o texto que deverá ser traduzido e o idioma de destino. 
 Construa a imagem:
 
 ```bash
-docker build -t tradutor-ia:p0-intermediario .
+docker build -t tradutor-ia:p0-avancado .
 ```
+
+Para utilizar configurações personalizadas, crie um arquivo `.env` com as variáveis desejadas, utilizando `.env.example` como referência.
 
 Execute o container:
 
 ```bash
-docker run -d --name tradutor-ia -p 8080:8080 tradutor-ia:p0-intermediario
+docker run -d --name tradutor-ia -p 8080:8080 --env-file .env tradutor-ia:p0-avancado
+```
+
+Se preferir utilizar os valores padrão, execute sem a opção `--env-file`:
+
+```bash
+docker run -d --name tradutor-ia -p 8080:8080 tradutor-ia:p0-avancado
 ```
 
 Acesse:
@@ -230,7 +238,9 @@ Bom dia! Como você está hoje?
 
 ## 11. Testes realizados
 
-Foram implementados nove testes automatizados utilizando `unittest`, o cliente de testes do Flask e simulações (*mocks*) para verificar o comportamento da aplicação.
+Foram implementados 20 testes automatizados utilizando `unittest`, o cliente de testes do Flask e simulações (*mocks*), sem necessidade de chamadas reais à LLM.
+
+### Testes da aplicação web e CLI
 
 | Teste | Objetivo | Resultado |
 |---|---|---|
@@ -244,11 +254,27 @@ Foram implementados nove testes automatizados utilizando `unittest`, o cliente d
 | Timeout (CLI) | Verificar o tratamento de timeout | Sucesso |
 | Tradução vazia (CLI) | Verificar o tratamento de resposta vazia | Sucesso |
 
-**Resultado da execução:** nove testes aprovados (`Ran 9 tests ... OK`).
+### Testes de configuração e lógica do tradutor
 
-Os testes automatizados utilizam respostas simuladas (*mocks*) quando necessário, sem depender de chamadas reais à LLM.
+| Teste | Objetivo | Resultado |
+|---|---|---|
+| Configuração padrão | Verificar os valores padrão dos parâmetros | Sucesso |
+| Configuração personalizada | Verificar a leitura de parâmetros configurados | Sucesso |
+| Temperature inválida | Verificar a rejeição de valores fora do intervalo | Sucesso |
+| Top P inválido | Verificar a validação do parâmetro | Sucesso |
+| Top K inválido | Verificar a validação de inteiro positivo | Sucesso |
+| Num Predict inválido | Verificar a validação de inteiro positivo | Sucesso |
+| Requisição com parâmetros | Verificar o envio das opções de geração à API | Sucesso |
+| Texto vazio | Verificar a validação do texto de entrada | Sucesso |
+| Idioma vazio | Verificar a validação do idioma de destino | Sucesso |
+| Resposta inválida | Verificar o tratamento de resposta inesperada | Sucesso |
+| Falha de conexão | Simular e verificar o tratamento de erro de comunicação | Sucesso |
 
-A integração com o modelo Qwen 3.5 está implementada, mas a execução de traduções reais depende do acesso à infraestrutura interna da SOFTEX. Fora dessa rede, foram validados o carregamento da aplicação, a configuração do serviço e o tratamento de falhas de conexão.
+**Resultado da execução:** 20 testes aprovados (`Ran 20 tests ... OK`).
+
+Os testes utilizam respostas simuladas (*mocks*) quando necessário, permitindo validar a lógica local sem depender de chamadas reais à LLM.
+
+A integração com o modelo Qwen 3.5 está implementada, mas a execução de traduções reais depende do acesso à infraestrutura interna da SOFTEX.
 
 ### Como executar os testes automatizados
 
@@ -258,7 +284,7 @@ Com o ambiente virtual ativado e as dependências instaladas, execute:
 python -m unittest discover -s tests -v
 ```
 
-O comando executa os testes da aplicação web e da interface de terminal.
+O comando executa os testes da aplicação web, da interface de terminal e da lógica de configuração e comunicação com o serviço de IA.
 
 ## 12. Limitações conhecidas
 

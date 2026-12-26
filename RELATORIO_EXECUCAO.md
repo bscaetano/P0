@@ -40,26 +40,44 @@ A aplicação foi disponibilizada por uma porta pública e teve sua integração
 
 ## 4. Testes e resultados
 
-## 4. Testes e resultados
+Foram implementados e executados 20 testes automatizados com `unittest`, utilizando o cliente de testes do Flask e simulações (*mocks*) para validar a aplicação web, a interface CLI e a lógica do tradutor.
 
-Foram realizados testes automatizados com `unittest`, utilizando o cliente de testes do Flask e simulações (*mock*) para verificar o comportamento da aplicação.
+### Cobertura dos testes
 
-| Teste | Entrada ou situação | Resultado obtido |
-|---|---|---|
-| Página inicial | Requisição GET para `/` | Sucesso |
-| Texto vazio | Envio de formulário sem texto | Sucesso |
-| Tradução simulada | Resposta simulada da API do Ollama | Sucesso |
-| Timeout da LLM | Simulação de demora na resposta | Sucesso |
-| Construção da imagem | Docker build | Sucesso |
-| Inicialização local | Execução do container | Sucesso |
-| Interface web | Acesso pela porta 8080 | Sucesso |
-| Publicação SOFTEX | Envio do arquivo TAR | Sucesso |
-| Disponibilidade da LLM | Inicialização do serviço interno | Sucesso após espera |
-| Tradução real | "Good morning! How are you today?" para português | "Bom dia! Como você está hoje?" |
+Os testes verificam:
 
-**Resultado dos testes automatizados:** 4 testes executados e 4 aprovados.
+- Carregamento da página inicial.
+- Validação de texto e idioma vazios.
+- Tradução simulada pela aplicação web e pela CLI.
+- Tratamento de timeout e falhas de conexão.
+- Validação de respostas inválidas ou vazias.
+- Carregamento de configurações padrão e personalizadas.
+- Validação dos parâmetros `temperature`, `top_p`, `top_k` e `num_predict`.
+- Preparação da requisição com os parâmetros de geração configurados.
 
-Os testes automatizados de tradução e timeout utilizam respostas simuladas. A tradução real foi validada separadamente na infraestrutura SOFTEX.
+### Resultado dos testes automatizados
+
+**20 testes executados e 20 aprovados.**
+
+Comando utilizado:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### Validação em ambiente limpo
+
+Foi criado um novo ambiente virtual utilizando Python 3.14.4, independente do ambiente de desenvolvimento original.
+
+As dependências foram instaladas a partir do arquivo `requirements.txt`, com versões fixadas.
+
+A execução dos testes nesse ambiente também apresentou o resultado de 20 testes aprovados, sem necessidade de chamadas reais à LLM.
+
+### Validação da integração
+
+A integração com o modelo Qwen 3.5 foi validada anteriormente na infraestrutura SOFTEX por meio de uma tradução real.
+
+No ambiente local, os testes de comunicação utilizam respostas simuladas, pois o endpoint interno da plataforma não está acessível fora de sua infraestrutura.
 
 ## 5. Falhas e limitações
 
@@ -84,6 +102,18 @@ O serviço tornou-se disponível após aproximadamente dois minutos de espera. A
 O serviço interno utiliza certificado SSL autogerado. Para permitir a comunicação, foi utilizada a opção `verify=False` na biblioteca Requests.
 
 Essa configuração é uma limitação de segurança e não é recomendada para comunicação com serviços públicos em produção.
+
+### Configuração dos parâmetros do modelo
+
+Os parâmetros de geração da LLM passaram a ser configuráveis por variáveis de ambiente, incluindo `temperature`, `top_p`, `top_k` e `num_predict`.
+
+**Como foi tratado:** foram definidos valores padrão e validações para impedir configurações inválidas. Dessa forma, é possível ajustar o comportamento da geração sem modificar o código principal.
+
+### Registros de execução e segurança
+
+Foram mantidos registros de eventos e falhas para facilitar o diagnóstico da aplicação.
+
+**Como foi tratado:** os registros de erros inesperados identificam o tipo da exceção, sem registrar o texto enviado pelo usuário ou informações sensíveis desnecessárias. O Gunicorn também foi configurado para disponibilizar os registros de acesso e de erro do servidor.
 
 ## 6. Uso de IA no desenvolvimento
 

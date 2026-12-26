@@ -1,6 +1,13 @@
-
+# Ambiente virtual e cache Python
 .venv
+venv
 __pycache__
 *.pyc
+
+# Git
 .git
 .gitignore
+
+# Arquivos de ambiente e segredos
+.env
+.env.*

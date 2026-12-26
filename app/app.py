@@ -43,7 +43,11 @@ def index():
             except ErroTraducao as exc:
                 error = str(exc)
 
-            except Exception:
+            except Exception as exc:
+                app.logger.error(
+                    "Erro inesperado durante a tradução (tipo: %s).",
+                    type(exc).__name__
+                )
                 error = "Ocorreu um erro inesperado durante a tradução."
 
     return render_template(

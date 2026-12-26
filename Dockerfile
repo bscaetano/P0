@@ -1,5 +1,5 @@
 
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 # Configurações do Python
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -20,4 +20,4 @@ COPY app/ ./app/
 EXPOSE 8080
 
 # Inicializa o servidor
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "200", "app.app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "200", "--access-logfile", "-", "--error-logfile", "-", "--capture-output", "app.app:app"]
