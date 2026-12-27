@@ -295,7 +295,7 @@ O comando executa os testes da aplicação web, da interface de terminal e da l�
 
 ## 13. Vídeo de demonstração
 
-[Link do vídeo](https://youtu.be/R-SDcpm7lUw?si=uTpDcbxl8Kc9hZaK)
+[Link do vídeo](https://youtu.be/V869c3tEmnU)
 
 ## 14. Repositório
 
